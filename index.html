@@ -1520,7 +1520,8 @@ function handleCSVFile(e) {
 function importCSVText() {
   const raw = document.getElementById("csvPasteArea").value.trim();
   if (!raw) return;
-  const lines = raw.split(/?
+  const lines = raw.split(/
+?
 /).map(l => l.trim()).filter(Boolean);
   const dStr = todayStr();
   if (!state.newlyAddedByDate[dStr]) state.newlyAddedByDate[dStr] = [];
