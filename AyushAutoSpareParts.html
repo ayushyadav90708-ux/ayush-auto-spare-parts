@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ayush Auto Spare Parts - Shop Billing & Stock</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-ink: #ffffff;
+      --accent: #0f766e;
+      --danger: #b91c1c;
+      --warn: #b45309;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--ink); line-height: 1.45; }
+    header {
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .icon-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+    .shop-icon {
+      width: 42px; height: 42px; border-radius: 10px;
+      background: #1e293b; border: 1px solid #334155;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; overflow: hidden;
+    }
+    .shop-icon img { width: 100%; height: 100%; object-fit: cover; }
+    .pencil-btn {
+      position: absolute; right: -5px; bottom: -5px;
+      width: 20px; height: 20px; border-radius: 50%;
+      border: 1px solid #cbd5e1; background: #fff; color: #0f172a;
+      font-size: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .shop-title { font-size: 18px; font-weight: 700; letter-spacing: 0.2px; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+      padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { filter: brightness(0.97); }
+    .btn-primary { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
+    .btn-success { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn-warn { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .btn-sm { padding: 4px 8px; font-size: 12px; }
+
+    .alert-banner {
+      background: #fef2f2; color: #991b1b; border-bottom: 1px solid #fecaca;
+      padding: 8px 18px; font-size: 13px; display: none; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .alert-banner.show { display: flex; }
+
+    nav.tabs {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 0 18px; display: flex; gap: 4px; overflow-x: auto;
+    }
+    .tab-btn {
+      border: none; background: transparent; padding: 11px 14px; font-size: 13px;
+      font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent;
+      white-space: nowrap;
+    }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    main { max-width: 1360px; margin: 16px auto; padding: 0 16px 40px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; margin-bottom: 16px;
+    }
+    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+
+    .stat-box {
+      background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 19px; font-weight: 700; margin-top: 2px; }
+
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 7px;
+      font-size: 13px; background: #fff; color: var(--ink);
+    }
+    input:focus, select:focus, textarea:focus { outline: 2px solid #93c5fd; border-color: var(--primary); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px 8px; text-align: left; vertical-align: middle; }
+    th { background: var(--surface-alt); font-weight: 700; color: #334155; font-size: 12px; }
+    .table-wrap { overflow-x: auto; }
+
+    .badge {
+      display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: #e2e8f0; color: #334155;
+    }
+    .badge-low { background: #fee2e2; color: #991b1b; }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-due { background: #fef3c7; color: #92400e; }
+
+    .day-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .day-pill {
+      padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface-alt); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .day-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: var(--radius); max-width: 460px; width: 100%;
+      padding: 18px; border: 1px solid var(--border);
+    }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .right { text-align: right; }
+    .row-gap { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .pill-input { width: 78px !important; display: inline-block; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="icon-wrap">
+      <div class="shop-icon" id="shopIconDisplay">🛠️</div>
+      <button class="pencil-btn" title="Edit Shop Icon" onclick="openIconModal()">✏️</button>
+    </div>
+    <div>
+      <div class="shop-title">Ayush Auto Spare Parts</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <span id="clockBadge" class="muted" style="color:#cbd5e1;"></span>
+    <button class="btn btn-success" onclick="finishTodaysShopWork()">Today's Shop Work Finished</button>
+    <button class="btn btn-sm" onclick="exportAllDataJSON()">Backup JSON</button>
+  </div>
+</header>
+
+<div class="alert-banner" id="lowStockBanner">
+  <div id="lowStockText">Low stock alert: items at or below alert threshold.</div>
+  <button class="btn btn-danger btn-sm" onclick="switchTab('alerts')">View & Restock</button>
+</div>
+
+<nav class="tabs" id="mainTabs">
+  <button class="tab-btn active" data-tab="billing" onclick="switchTab('billing')">1. Regular Billing</button>
+  <button class="tab-btn" data-tab="inventory" onclick="switchTab('inventory')">2. Parts & 4-Row Prices</button>
+  <button class="tab-btn" data-tab="daybook" onclick="switchTab('daybook')">3. Daily Counter & Daybook</button>
+  <button class="tab-btn" data-tab="khata" onclick="switchTab('khata')">4. Party Khata & Udhari</button>
+  <button class="tab-btn" data-tab="partybills" onclick="switchTab('partybills')">5. Buyer/Seller Bill Items</button>
+  <button class="tab-btn" data-tab="history" onclick="switchTab('history')">6. Day History & Date Filter</button>
+  <button class="tab-btn" data-tab="bulk" onclick="switchTab('bulk')">7. Bulk CSV Import</button>
+  <button class="tab-btn" data-tab="alerts" onclick="switchTab('alerts')">8. Stock Alerts & Log</button>
+  <button class="tab-btn" data-tab="docsync" onclick="switchTab('docsync')">9. Documents Folder Sync</button>
+</nav>
+
+<main>
+  <!-- TAB 1: REGULAR BILLING -->
+  <section class="tab-panel active" id="tab-billing">
+    <div class="card">
+      <div class="card-title">
+        <span>Regular Counter Billing</span>
+        <span class="muted">Press Enter on Qty or Unit Price to compute Line Total automatically</span>
+      </div>
+      <div class="grid-4" style="margin-bottom:12px;">
+        <div>
+          <label>Bill Number</label>
+          <input type="text" id="billNoInput" placeholder="e.g. BILL-1001" />
+        </div>
+        <div>
+          <label>Customer / Dealer Name</label>
+          <input type="text" id="billCustomerInput" placeholder="Walk-in or Dealer name" />
+        </div>
+        <div>
+          <label>Price Row Mode</label>
+          <select id="billPriceTier" onchange="applyPriceTierToLines()">
+            <option value="dealer">Row 3: Sell to Dealer</option>
+            <option value="normal_item">Row 4: Normal (Item Only)</option>
+            <option value="normal_install">Row 5: Normal + Installing</option>
+            <option value="mrp">Row 2: MRP</option>
+          </select>
+        </div>
+        <div>
+          <label>Payment Mode</label>
+          <select id="billPaymentMode">
+            <option value="Cash Counter">Cash Counter</option>
+            <option value="QR">QR</option>
+            <option value="Bank">Bank</option>
+            <option value="Due to Pay (Udhari)">Due to Pay (Udhari)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:14px; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid var(--border);">
+        <div style="grid-column: span 2;">
+          <label>Search Item by Bill No / Item Name / Bike / Size / Color / Batch</label>
+          <input type="text" id="itemLookupInput" list="partsDatalist" placeholder="Type bill no or part name, then choose or press Enter..." onkeydown="if(event.key==='Enter'){addSearchedItemToBill();}" />
+          <datalist id="partsDatalist"></datalist>
+        </div>
+        <div>
+          <label>Quick Qty</label>
+          <input type="number" id="lookupQty" value="1" min="0.01" step="any" onkeydown="if(event.key==='Enter'){addSearchedItemToBill();}" />
+        </div>
+        <div style="display:flex; align-items:flex-end; gap:6px;">
+          <button class="btn btn-primary" style="width:100%;" onclick="addSearchedItemToBill()">+ Add Item to Bill</button>
+          <button class="btn" onclick="addBlankBillRow()">+ Blank Line</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Bill No</th>
+              <th>Item Name / Bike / Size / Color / Batch</th>
+              <th style="width:90px;">Qty</th>
+              <th style="width:115px;">Unit Price</th>
+              <th style="width:115px;">Line Total</th>
+              <th style="width:60px;">Remove</th>
+            </tr>
+          </thead>
+          <tbody id="billLinesBody"></tbody>
+        </table>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-top:14px;">
+        <div class="muted" id="billStockHint">Items with stock will deduct automatically upon saving bill.</div>
+        <div class="row-gap">
+          <div style="font-size:18px; font-weight:800; margin-right:10px;">Grand Total: <span id="billGrandTotal">0.00</span></div>
+          <button class="btn" onclick="clearBill()">Clear</button>
+          <button class="btn btn-success" onclick="saveRegularBill(false)">Save Bill</button>
+          <button class="btn btn-primary" onclick="saveRegularBill(true)">Save & Print</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Saved Regular Bills</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Bill No</th>
+              <th>Party</th>
+              <th>Price Row</th>
+              <th>Payment</th>
+              <th>Items</th>
+              <th class="right">Total</th>
+            </tr>
+          </thead>
+          <tbody id="savedBillsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: PARTS & 4-ROW PRICES -->
+  <section class="tab-panel" id="tab-inventory">
+    <div class="card">
+      <div class="card-title">
+        <span>Add / Update Part & Bill Number (Row 1 = Bill No & Part Details, Row 2 = MRP, Row 3 = Dealer Price, Row 4 = Normal Item Only, Row 5 = Normal + Installing)</span>
+        <button class="btn btn-sm" onclick="clearPartForm()">Reset Form</button>
+      </div>
+      <input type="hidden" id="editPartId" />
+      <div class="grid-4" style="margin-bottom:10px;">
+        <div>
+          <label>Bill Number (Stored Bill No)</label>
+          <input type="text" id="pBillNo" placeholder="e.g. BN-201" />
+        </div>
+        <div>
+          <label>Part / Item Name (incl. Outer Cover)</label>
+          <input type="text" id="pName" placeholder="e.g. Front Visor / Chain Sprocket" />
+        </div>
+        <div>
+          <label>Bike Type & Company</label>
+          <input type="text" id="pBike" placeholder="e.g. Hero Splendor / Honda Shine" />
+        </div>
+        <div>
+          <label>Size / Color / Batch</label>
+          <input type="text" id="pSpec" placeholder="e.g. Std / Gloss Black / B-04" />
+        </div>
+      </div>
+      <div class="grid-5" style="margin-bottom:12px;">
+        <div>
+          <label>Row 2: MRP</label>
+          <input type="number" id="pMrp" step="any" placeholder="0" />
+        </div>
+        <div>
+          <label>Row 3: Sell to Dealer (> MRP ok)</label>
+          <input type="number" id="pDealer" step="any" placeholder="0" />
+        </div>
+        <div>
+          <label>Row 4: Normal (Item Only)</label>
+          <input type="number" id="pNormalItem" step="any" placeholder="0" />
+        </div>
+        <div>
+          <label>Row 5: Normal + Installing</label>
+          <input type="number" id="pNormalInstall" step="any" placeholder="0" />
+        </div>
+        <div>
+          <label>Current Stock Qty</label>
+          <input type="number" id="pStock" step="any" placeholder="0" />
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="savePart()">Save Item to Catalog</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Parts Catalog & Quick Restock</span>
+        <input type="text" id="invSearchInput" style="max-width:280px;" placeholder="Filter by bill no, name, bike, batch..." oninput="renderInventory()" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Bill No</th>
+              <th>Item Name</th>
+              <th>Bike / Size / Color / Batch</th>
+              <th class="right">MRP</th>
+              <th class="right">Dealer</th>
+              <th class="right">Normal (Item)</th>
+              <th class="right">Normal + Inst.</th>
+              <th class="right">Stock</th>
+              <th>Quick Restock (+Qty)</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="inventoryBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: DAILY COUNTER & DAYBOOK -->
+  <section class="tab-panel" id="tab-daybook">
+    <div class="card">
+      <div class="card-title">
+        <span>Daily Counter & Daybook (Auto-Dated Day Tabs)</span>
+        <span class="muted">Active Day: <strong id="activeDaybookDateLabel"></strong></span>
+      </div>
+      <div class="day-tabs" id="daybookDateTabs"></div>
+
+      <div class="grid-5" style="margin-bottom:14px;">
+        <div class="stat-box">
+          <div class="stat-label">Today's Income (Paid)</div>
+          <div class="stat-val" id="statTodayIncome">0.00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Total Items Sold</div>
+          <div class="stat-val" id="statTotalQty">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Grand Total (All Sales)</div>
+          <div class="stat-val" id="statGrandTotal">0.00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Sold to Dealers Total</div>
+          <div class="stat-val" id="statDealerTotal">0.00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Normal Item vs +Install</div>
+          <div class="stat-val" style="font-size:14px;" id="statNormalSplit">Item: 0.00 | Inst: 0.00</div>
+        </div>
+      </div>
+
+      <div class="grid-5" style="margin-bottom:12px; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid var(--border);">
+        <div>
+          <label>Bill No / Item Name</label>
+          <input type="text" id="dbItemInput" list="partsDatalist" placeholder="Type bill no or item..." oninput="autoFillDaybookPrice()" />
+        </div>
+        <div>
+          <label>Sold To Whom (Party Name)</label>
+          <input type="text" id="dbPartyInput" placeholder="Dealer / Customer name" />
+        </div>
+        <div>
+          <label>Price Type</label>
+          <select id="dbTierSelect" onchange="autoFillDaybookPrice()">
+            <option value="dealer">Dealer</option>
+            <option value="normal_item">Normal (Item Only)</option>
+            <option value="normal_install">Normal + Installing</option>
+            <option value="mrp">MRP</option>
+          </select>
+        </div>
+        <div>
+          <label>Payment Mode</label>
+          <select id="dbPaySelect">
+            <option value="Cash Counter">Cash Counter</option>
+            <option value="QR">QR</option>
+            <option value="Bank">Bank</option>
+            <option value="Due to Pay (Udhari)">Due to Pay (Udhari)</option>
+          </select>
+        </div>
+        <div>
+          <label>Qty & Unit Price (Enter = Total)</label>
+          <div class="row-gap">
+            <input type="number" id="dbQty" value="1" step="any" style="width:68px;" oninput="calcDbTotal()" onkeydown="if(event.key==='Enter'){calcDbTotal(); addDaybookEntry();}" />
+            <input type="number" id="dbUnitPrice" value="0" step="any" style="width:82px;" oninput="calcDbTotal()" onkeydown="if(event.key==='Enter'){calcDbTotal(); addDaybookEntry();}" />
+            <input type="number" id="dbTotal" value="0" step="any" readonly style="width:86px; background:#eef2f6; font-weight:700;" />
+          </div>
+        </div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <button class="btn btn-primary" onclick="addDaybookEntry()">+ Add Outgoing Item to Daybook</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Bill No</th>
+              <th>Item</th>
+              <th>Sold To</th>
+              <th>Price Type</th>
+              <th>Payment</th>
+              <th class="right">Qty</th>
+              <th class="right">Unit Price</th>
+              <th class="right">Total</th>
+              <th>Del</th>
+            </tr>
+          </thead>
+          <tbody id="daybookRowsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: PARTY KHATA & UDHARI -->
+  <section class="tab-panel" id="tab-khata">
+    <div class="card">
+      <div class="card-title"><span>Record Party Khata / Due to Pay (Udhari) or Payment</span></div>
+      <div class="grid-4" style="margin-bottom:10px;">
+        <div>
+          <label>Party Name (Dealer / Buyer)</label>
+          <input type="text" id="khataParty" placeholder="Party name" />
+        </div>
+        <div>
+          <label>Bill No (Optional)</label>
+          <input type="text" id="khataBillNo" placeholder="e.g. BILL-1001" />
+        </div>
+        <div>
+          <label>Entry Type</label>
+          <select id="khataType">
+            <option value="due">Due to Pay (Udhari Added)</option>
+            <option value="paid">Payment Received (Udhari Cleared)</option>
+          </select>
+        </div>
+        <div>
+          <label>Amount</label>
+          <input type="number" id="khataAmount" step="any" placeholder="0.00" />
+        </div>
+      </div>
+      <div class="row-gap" style="margin-bottom:12px;">
+        <input type="text" id="khataNote" style="max-width:320px;" placeholder="Note (optional)" />
+        <button class="btn btn-primary" onclick="addKhataEntry()">Save Khata Entry</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Party Name</th>
+              <th class="right">Total Due (Udhari)</th>
+              <th class="right">Total Paid</th>
+              <th class="right">Balance Due</th>
+              <th>Quick Settle</th>
+            </tr>
+          </thead>
+          <tbody id="khataSummaryBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: BUYER / SELLER BILL ITEMS -->
+  <section class="tab-panel" id="tab-partybills">
+    <div class="card">
+      <div class="card-title"><span>Seller / Buyer Bill Item Breakdown (For Payment Verification)</span></div>
+      <div class="grid-4" style="margin-bottom:10px;">
+        <div>
+          <label>Seller / Buyer Name</label>
+          <input type="text" id="pbPartyName" placeholder="Party name" />
+        </div>
+        <div>
+          <label>Bill Number</label>
+          <input type="text" id="pbBillNo" placeholder="Select or type bill no" list="billNosDatalist" />
+          <datalist id="billNosDatalist"></datalist>
+        </div>
+        <div>
+          <label>Item Name & Unit/Spec</label>
+          <input type="text" id="pbItemSpec" placeholder="e.g. Clutch Plate (Set / Std)" />
+        </div>
+        <div>
+          <label>Qty & Unit Price (Enter = Total)</label>
+          <div class="row-gap">
+            <input type="number" id="pbQty" value="1" step="any" style="width:72px;" oninput="calcPbTotal()" onkeydown="if(event.key==='Enter'){calcPbTotal(); addPartyBillItem();}" />
+            <input type="number" id="pbPrice" value="0" step="any" style="width:88px;" oninput="calcPbTotal()" onkeydown="if(event.key==='Enter'){calcPbTotal(); addPartyBillItem();}" />
+            <input type="number" id="pbTotal" value="0" step="any" readonly style="width:90px; background:#eef2f6; font-weight:700;" />
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="margin-bottom:14px;" onclick="addPartyBillItem()">+ Add Item to Party Bill</button>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Party Name</th>
+              <th>Bill No</th>
+              <th>Item & Unit/Spec</th>
+              <th class="right">Qty</th>
+              <th class="right">Unit Price</th>
+              <th class="right">Total</th>
+              <th>Del</th>
+            </tr>
+          </thead>
+          <tbody id="partyBillItemsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 6: DAY HISTORY & DATE FILTER -->
+  <section class="tab-panel" id="tab-history">
+    <div class="card">
+      <div class="card-title">
+        <span>Day History & Date Filter</span>
+        <button class="btn btn-success btn-sm" onclick="finishTodaysShopWork()">Today's Shop Work Finished</button>
+      </div>
+      <div class="grid-4" style="margin-bottom:12px;">
+        <div>
+          <label>Billing Started Date</label>
+          <input type="date" id="billingStartDate" onchange="saveBillingStartDate()" />
+        </div>
+        <div>
+          <label>Filter Mode</label>
+          <select id="historyFilterMode" onchange="renderHistory()">
+            <option value="all">All Recorded Days</option>
+            <option value="from_start">From Billing Started Date</option>
+            <option value="single">Specific Date</option>
+            <option value="range">Date Range (From - To)</option>
+          </select>
+        </div>
+        <div>
+          <label>Specific / From Date</label>
+          <input type="date" id="historyFromDate" onchange="renderHistory()" />
+        </div>
+        <div>
+          <label>To Date (For Range)</label>
+          <input type="date" id="historyToDate" onchange="renderHistory()" />
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th class="right">Billing & Sold Items</th>
+              <th class="right">Daily Counter & Daybook</th>
+              <th class="right">Udhari (Due to Pay)</th>
+              <th>Newly Added Items</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 7: BULK CSV IMPORT -->
+  <section class="tab-panel" id="tab-bulk">
+    <div class="card">
+      <div class="card-title">
+        <span>Bulk Import Parts via CSV</span>
+        <button class="btn btn-sm" onclick="downloadSampleCSV()">Download Sample CSV</button>
+      </div>
+      <p class="muted" style="margin-bottom:10px;">
+        Columns: <code>bill_no,name,bike,spec,mrp,dealer_price,normal_item_price,normal_install_price,stock</code>
+      </p>
+      <div class="row-gap" style="margin-bottom:10px;">
+        <input type="file" id="csvFileInput" accept=".csv,text/csv" style="max-width:340px;" onchange="handleCSVFile(event)" />
+      </div>
+      <textarea id="csvPasteArea" rows="5" placeholder="Or paste CSV lines here..."></textarea>
+      <div style="margin-top:10px;">
+        <button class="btn btn-primary" onclick="importCSVText()">Import Rows Now</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 8: STOCK ALERTS & LOG -->
+  <section class="tab-panel" id="tab-alerts">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">
+          <span>Low Stock Alerts</span>
+          <div class="row-gap">
+            <label style="margin:0;">Alert At &le;</label>
+            <input type="number" id="alertThresholdInput" value="1" min="0" step="any" style="width:70px;" onchange="updateThreshold()" />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Bill No</th>
+                <th>Item</th>
+                <th class="right">Left</th>
+                <th>Add Came Units</th>
+              </tr>
+            </thead>
+            <tbody id="lowStockBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Stock Movement Log (+/-)</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Item</th>
+                <th>Change</th>
+                <th class="right">New Stock</th>
+                <th>Reason</th>
+              </tr>
+            </thead>
+            <tbody id="stockLogBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 9: DOCUMENTS FOLDER SYNC -->
+  <section class="tab-panel" id="tab-docsync">
+    <div class="card">
+      <div class="card-title"><span>Documents Folder Spreadsheet Sync</span></div>
+      <p class="muted" style="margin-bottom:12px;">
+        Connect your <strong>Documents\Ayush Auto Spare Parts</strong> folder (via File System Access API when supported) to save CSV spreadsheets automatically on changes and day finish, or download spreadsheets directly at any time.
+      </p>
+      <div class="row-gap" style="margin-bottom:12px;">
+        <button class="btn btn-primary" onclick="connectDocumentsFolder()">Select Documents Folder</button>
+        <button class="btn btn-success" onclick="syncSpreadsheetsNow()">Save Spreadsheets Now</button>
+        <span class="muted" id="folderSyncStatus">Folder not connected yet (CSV download fallback ready).</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ICON EDITOR MODAL -->
+<div class="modal-backdrop" id="iconModal">
+  <div class="modal">
+    <div class="card-title"><span>Edit Shop Icon</span></div>
+    <div style="margin-bottom:10px;">
+      <label>Pick Emoji / Symbol</label>
+      <div class="row-gap">
+        <button class="btn" onclick="setTempIcon('🛠️')">🛠️ Tools</button>
+        <button class="btn" onclick="setTempIcon('🏍️')">🏍️ Bike</button>
+        <button class="btn" onclick="setTempIcon('⚙️')">⚙️ Gear</button>
+        <button class="btn" onclick="setTempIcon('🏪')">🏪 Shop</button>
+      </div>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label>Custom Emoji or Short Text</label>
+      <input type="text" id="customIconText" maxlength="6" placeholder="e.g. AA" />
+    </div>
+    <div style="margin-bottom:10px;">
+      <label>Or Upload Image</label>
+      <input type="file" id="customIconFile" accept="image/*" onchange="handleIconImage(event)" />
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeIconModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveIconModal()">Save Icon</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "ayush_auto_spare_parts_v1_data";
+
+function todayStr() {
+  const d = new Date();
+  const off = d.getTimezoneOffset();
+  const local = new Date(d.getTime() - off * 60000);
+  return local.toISOString().slice(0, 10);
+}
+
+function nowTimeStr() {
+  return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+}
+
+const defaultState = {
+  shopIcon: "🛠️",
+  shopIconIsImage: false,
+  lowStockThreshold: 1,
+  billingStartDate: todayStr(),
+  parts: [
+    { id: "p1", billNo: "BN-101", name: "Front Visor (Outer Cover)", bike: "Hero Splendor Plus", spec: "Gloss Black / Batch-A1", mrp: 650, dealer: 680, normalItem: 620, normalInstall: 720, stock: 8 },
+    { id: "p2", billNo: "BN-102", name: "Side Panel Set (Outer Cover)", bike: "Honda CB Shine", spec: "Red / Batch-B2", mrp: 1100, dealer: 1150, normalItem: 1050, normalInstall: 1200, stock: 1 },
+    { id: "p3", billNo: "BN-103", name: "Chain Sprocket Kit", bike: "Bajaj Pulsar 150", spec: "428H-132L / Steel / Batch-C9", mrp: 1450, dealer: 1500, normalItem: 1380, normalInstall: 1630, stock: 6 }
+  ],
+  bills: [],
+  daybook: { [todayStr()]: [] },
+  khataEntries: [],
+  partyBillItems: [],
+  stockLogs: [],
+  newlyAddedByDate: { [todayStr()]: [] },
+  finishedDays: {}
+};
+
+let state = loadState();
+let activeDaybookDate = todayStr();
+let billLines = [];
+let tempIconValue = state.shopIcon;
+let tempIconIsImg = state.shopIconIsImage;
+let connectedDirHandle = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return structuredClone(defaultState);
+    const parsed = JSON.parse(raw);
+    return { ...structuredClone(defaultState), ...parsed };
+  } catch {
+    return structuredClone(defaultState);
+  }
+}
+
+function saveState(autoSync = true) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  if (autoSync && connectedDirHandle) {
+    syncSpreadsheetsNow(true);
+  }
+}
+
+function fmt(n) {
+  return Number(n || 0).toFixed(2);
+}
+
+function switchTab(tabName) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tabName));
+  renderAll();
+}
+
+function updateClock() {
+  document.getElementById("clockBadge").textContent = todayStr() + " | " + nowTimeStr();
+}
+
+function renderShopIcon() {
+  const el = document.getElementById("shopIconDisplay");
+  if (state.shopIconIsImage && state.shopIcon) {
+    el.innerHTML = `<img src="${state.shopIcon}" alt="Shop Icon" />`;
+  } else {
+    el.textContent = state.shopIcon || "🛠️";
+  }
+}
+
+function openIconModal() {
+  tempIconValue = state.shopIcon;
+  tempIconIsImg = state.shopIconIsImage;
+  document.getElementById("customIconText").value = state.shopIconIsImage ? "" : (state.shopIcon || "");
+  document.getElementById("iconModal").classList.add("open");
+}
+
+function closeIconModal() {
+  document.getElementById("iconModal").classList.remove("open");
+}
+
+function setTempIcon(val) {
+  tempIconValue = val;
+  tempIconIsImg = false;
+  document.getElementById("customIconText").value = val;
+}
+
+function handleIconImage(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    tempIconValue = reader.result;
+    tempIconIsImg = true;
+  };
+  reader.readAsDataURL(file);
+}
+
+function saveIconModal() {
+  const txt = document.getElementById("customIconText").value.trim();
+  if (!tempIconIsImg && txt) {
+    tempIconValue = txt;
+  }
+  state.shopIcon = tempIconValue || "🛠️";
+  state.shopIconIsImage = tempIconIsImg;
+  saveState();
+  renderShopIcon();
+  closeIconModal();
+}
+
+function getTierPrice(part, tier) {
+  if (!part) return 0;
+  if (tier === "dealer") return Number(part.dealer ?? part.mrp ?? 0);
+  if (tier === "normal_item") return Number(part.normalItem ?? part.mrp ?? 0);
+  if (tier === "normal_install") return Number(part.normalInstall ?? part.mrp ?? 0);
+  return Number(part.mrp ?? 0);
+}
+
+function tierLabel(tier) {
+  if (tier === "dealer") return "Dealer";
+  if (tier === "normal_item") return "Normal (Item Only)";
+  if (tier === "normal_install") return "Normal + Installing";
+  return "MRP";
+}
+
+function findPartByQuery(q) {
+  const s = (q || "").trim().toLowerCase();
+  if (!s) return null;
+  return state.parts.find(p =>
+    (p.billNo && p.billNo.toLowerCase() === s) ||
+    (p.name && p.name.toLowerCase().includes(s)) ||
+    (p.billNo && p.billNo.toLowerCase().includes(s))
+  ) || null;
+}
+
+function refreshDatalists() {
+  const dl = document.getElementById("partsDatalist");
+  dl.innerHTML = state.parts.map(p => `<option value="${escapeHtml(p.billNo)} - ${escapeHtml(p.name)}"></option>`).join("");
+
+  const bdl = document.getElementById("billNosDatalist");
+  const billNos = [...new Set(state.bills.map(b => b.billNo).filter(Boolean))];
+  bdl.innerHTML = billNos.map(bn => `<option value="${escapeHtml(bn)}"></option>`).join("");
+}
+
+function escapeHtml(str) {
+  return String(str ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+}
+
+// --- TAB 1: REGULAR BILLING ---
+function addBlankBillRow(part = null, qty = 1) {
+  const tier = document.getElementById("billPriceTier").value;
+  const price = part ? getTierPrice(part, tier) : 0;
+  billLines.push({
+    partId: part ? part.id : "",
+    billNo: part ? part.billNo : "",
+    label: part ? `${part.name} (${part.bike} | ${part.spec})` : "",
+    qty: Number(qty) || 1,
+    unitPrice: Number(price) || 0,
+    lineTotal: (Number(qty) || 1) * (Number(price) || 0)
+  });
+  renderBillLines();
+}
+
+function addSearchedItemToBill() {
+  const raw = document.getElementById("itemLookupInput").value;
+  const codePart = raw.split(" - ")[0];
+  const part = findPartByQuery(codePart) || findPartByQuery(raw);
+  const qty = Number(document.getElementById("lookupQty").value) || 1;
+  addBlankBillRow(part, qty);
+  document.getElementById("itemLookupInput").value = "";
+  document.getElementById("lookupQty").value = "1";
+}
+
+function applyPriceTierToLines() {
+  const tier = document.getElementById("billPriceTier").value;
+  billLines.forEach(line => {
+    if (line.partId) {
+      const part = state.parts.find(p => p.id === line.partId);
+      if (part) {
+        line.unitPrice = getTierPrice(part, tier);
+        line.lineTotal = (Number(line.qty) || 0) * line.unitPrice;
+      }
+    }
+  });
+  renderBillLines();
+}
+
+function onBillRowEnterOrChange(idx, isEnter = false) {
+  const qtyEl = document.getElementById(`bqty-${idx}`);
+  const priceEl = document.getElementById(`bprice-${idx}`);
+  const q = Number(qtyEl.value) || 0;
+  const p = Number(priceEl.value) || 0;
+  billLines[idx].qty = q;
+  billLines[idx].unitPrice = p;
+  billLines[idx].lineTotal = q * p;
+  const totEl = document.getElementById(`btotal-${idx}`);
+  if (totEl) totEl.value = fmt(billLines[idx].lineTotal);
+  updateBillGrandTotal();
+  if (isEnter && idx === billLines.length - 1) {
+    addBlankBillRow(null, 1);
+  }
+}
+
+function removeBillLine(idx) {
+  billLines.splice(idx, 1);
+  renderBillLines();
+}
+
+function updateBillGrandTotal() {
+  const sum = billLines.reduce((acc, r) => acc + (Number(r.lineTotal) || 0), 0);
+  document.getElementById("billGrandTotal").textContent = fmt(sum);
+}
+
+function renderBillLines() {
+  if (billLines.length === 0) {
+    billLines.push({ partId: "", billNo: "", label: "", qty: 1, unitPrice: 0, lineTotal: 0 });
+  }
+  const tbody = document.getElementById("billLinesBody");
+  tbody.innerHTML = billLines.map((l, idx) => `
+    <tr>
+      <td><input type="text" value="${escapeHtml(l.billNo)}" onchange="billLines[${idx}].billNo=this.value" /></td>
+      <td><input type="text" value="${escapeHtml(l.label)}" placeholder="Item / bike / size / color / batch" onchange="billLines[${idx}].label=this.value" /></td>
+      <td><input id="bqty-${idx}" type="number" step="any" value="${l.qty}" oninput="onBillRowEnterOrChange(${idx}, false)" onkeydown="if(event.key==='Enter'){onBillRowEnterOrChange(${idx}, true);}" /></td>
+      <td><input id="bprice-${idx}" type="number" step="any" value="${l.unitPrice}" oninput="onBillRowEnterOrChange(${idx}, false)" onkeydown="if(event.key==='Enter'){onBillRowEnterOrChange(${idx}, true);}" /></td>
+      <td><input id="btotal-${idx}" type="text" readonly value="${fmt(l.lineTotal)}" style="background:#f1f5f9; font-weight:700;" /></td>
+      <td><button class="btn btn-sm btn-danger" onclick="removeBillLine(${idx})">✕</button></td>
+    </tr>
+  `).join("");
+  updateBillGrandTotal();
+}
+
+function clearBill() {
+  billLines = [];
+  document.getElementById("billNoInput").value = "";
+  document.getElementById("billCustomerInput").value = "";
+  renderBillLines();
+}
+
+function recordStockChange(partId, partName, delta, reason) {
+  const part = state.parts.find(p => p.id === partId);
+  if (part) {
+    part.stock = Number((Number(part.stock || 0) + Number(delta)).toFixed(3));
+  }
+  state.stockLogs.unshift({
+    time: todayStr() + " " + nowTimeStr(),
+    partName,
+    delta: Number(delta),
+    newStock: part ? part.stock : 0,
+    reason
+  });
+}
+
+function saveRegularBill(shouldPrint) {
+  const validLines = billLines.filter(l => (Number(l.qty) > 0) && (l.label || l.billNo || Number(l.lineTotal) > 0));
+  if (!validLines.length) {
+    alert("Please add at least one item line with quantity.");
+    return;
+  }
+  const billNo = document.getElementById("billNoInput").value.trim() || ("BILL-" + (1000 + state.bills.length + 1));
+  const party = document.getElementById("billCustomerInput").value.trim() || "Counter Customer";
+  const tier = document.getElementById("billPriceTier").value;
+  const payment = document.getElementById("billPaymentMode").value;
+  const grandTotal = validLines.reduce((s, l) => s + (Number(l.lineTotal) || 0), 0);
+  const totalQty = validLines.reduce((s, l) => s + (Number(l.qty) || 0), 0);
+  const dStr = todayStr();
+
+  validLines.forEach(l => {
+    if (l.partId) {
+      recordStockChange(l.partId, l.label || l.billNo, -Number(l.qty), `Bill ${billNo}`);
+    }
+    if (!state.daybook[dStr]) state.daybook[dStr] = [];
+    state.daybook[dStr].push({
+      id: "db_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      time: nowTimeStr(),
+      billNo,
+      item: l.label || l.billNo,
+      party,
+      tier,
+      payment,
+      qty: Number(l.qty),
+      unitPrice: Number(l.unitPrice),
+      total: Number(l.lineTotal)
+    });
+  });
+
+  state.bills.unshift({
+    date: dStr,
+    billNo,
+    party,
+    tier,
+    payment,
+    itemsCount: totalQty,
+    total: grandTotal
+  });
+
+  if (payment === "Due to Pay (Udhari)") {
+    state.khataEntries.push({
+      date: dStr,
+      party,
+      billNo,
+      type: "due",
+      amount: grandTotal,
+      note: `Regular Bill ${billNo}`
+    });
+  }
+
+  saveState();
+  renderAll();
+  if (shouldPrint) window.print();
+  clearBill();
+}
+
+function renderSavedBills() {
+  const tbody = document.getElementById("savedBillsBody");
+  if (!state.bills.length) {
+    tbody.innerHTML = `<tr><td colspan="7" class="muted">No saved bills yet.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = state.bills.map(b => `
+    <tr>
+      <td>${escapeHtml(b.date)}</td>
+      <td><strong>${escapeHtml(b.billNo)}</strong></td>
+      <td>${escapeHtml(b.party)}</td>
+      <td>${escapeHtml(tierLabel(b.tier))}</td>
+      <td>${escapeHtml(b.payment)}</td>
+      <td>${b.itemsCount}</td>
+      <td class="right"><strong>${fmt(b.total)}</strong></td>
+    </tr>
+  `).join("");
+}
+
+// --- TAB 2: INVENTORY & 4-ROW PRICES ---
+function clearPartForm() {
+  document.getElementById("editPartId").value = "";
+  ["pBillNo", "pName", "pBike", "pSpec", "pMrp", "pDealer", "pNormalItem", "pNormalInstall", "pStock"].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+}
+
+function savePart() {
+  const editId = document.getElementById("editPartId").value;
+  const billNo = document.getElementById("pBillNo").value.trim() || ("BN-" + (state.parts.length + 101));
+  const name = document.getElementById("pName").value.trim();
+  if (!name) {
+    alert("Please enter a part/item name.");
+    return;
+  }
+  const bike = document.getElementById("pBike").value.trim() || "General Bike";
+  const spec = document.getElementById("pSpec").value.trim() || "Standard";
+  const mrp = Number(document.getElementById("pMrp").value) || 0;
+  const dealer = Number(document.getElementById("pDealer").value) || 0;
+  const normalItem = Number(document.getElementById("pNormalItem").value) || 0;
+  const normalInstall = Number(document.getElementById("pNormalInstall").value) || 0;
+  const stock = Number(document.getElementById("pStock").value) || 0;
+  const dStr = todayStr();
+
+  if (editId) {
+    const idx = state.parts.findIndex(p => p.id === editId);
+    if (idx >= 0) {
+      state.parts[idx] = { ...state.parts[idx], billNo, name, bike, spec, mrp, dealer, normalItem, normalInstall, stock };
+    }
+  } else {
+    const newId = "p_" + Date.now();
+    state.parts.push({ id: newId, billNo, name, bike, spec, mrp, dealer, normalItem, normalInstall, stock });
+    if (!state.newlyAddedByDate[dStr]) state.newlyAddedByDate[dStr] = [];
+    state.newlyAddedByDate[dStr].push(`${billNo} - ${name} (Stock: ${stock})`);
+    if (stock > 0) {
+      state.stockLogs.unshift({
+        time: dStr + " " + nowTimeStr(),
+        partName: name,
+        delta: stock,
+        newStock: stock,
+        reason: "New item opening stock"
+      });
+    }
+  }
+
+  saveState();
+  clearPartForm();
+  renderAll();
+}
+
+function editPart(id) {
+  const p = state.parts.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById("editPartId").value = p.id;
+  document.getElementById("pBillNo").value = p.billNo;
+  document.getElementById("pName").value = p.name;
+  document.getElementById("pBike").value = p.bike;
+  document.getElementById("pSpec").value = p.spec;
+  document.getElementById("pMrp").value = p.mrp;
+  document.getElementById("pDealer").value = p.dealer;
+  document.getElementById("pNormalItem").value = p.normalItem;
+  document.getElementById("pNormalInstall").value = p.normalInstall;
+  document.getElementById("pStock").value = p.stock;
+}
+
+function quickRestockRow(id, inputId) {
+  const qty = Number(document.getElementById(inputId).value) || 0;
+  if (qty <= 0) return;
+  const p = state.parts.find(x => x.id === id);
+  if (!p) return;
+  recordStockChange(p.id, p.name, qty, "Quick Restock");
+  saveState();
+  renderAll();
+}
+
+function deletePart(id) {
+  if (!confirm("Delete this item from catalog?")) return;
+  state.parts = state.parts.filter(x => x.id !== id);
+  saveState();
+  renderAll();
+}
+
+function renderInventory() {
+  const q = (document.getElementById("invSearchInput").value || "").trim().toLowerCase();
+  const list = state.parts.filter(p =>
+    !q ||
+    (p.billNo && p.billNo.toLowerCase().includes(q)) ||
+    (p.name && p.name.toLowerCase().includes(q)) ||
+    (p.bike && p.bike.toLowerCase().includes(q)) ||
+    (p.spec && p.spec.toLowerCase().includes(q))
+  );
+  const tbody = document.getElementById("inventoryBody");
+  tbody.innerHTML = list.map((p, i) => {
+    const isLow = Number(p.stock) <= Number(state.lowStockThreshold ?? 1);
+    return `
+      <tr>
+        <td><strong>${escapeHtml(p.billNo)}</strong></td>
+        <td><strong>${escapeHtml(p.name)}</strong></td>
+        <td>${escapeHtml(p.bike)}<br><span class="muted">${escapeHtml(p.spec)}</span></td>
+        <td class="right">${fmt(p.mrp)}</td>
+        <td class="right">${fmt(p.dealer)}</td>
+        <td class="right">${fmt(p.normalItem)}</td>
+        <td class="right">${fmt(p.normalInstall)}</td>
+        <td class="right"><span class="badge ${isLow ? "badge-low" : "badge-ok"}">${p.stock}</span></td>
+        <td>
+          <div class="row-gap">
+            <input type="number" id="rqty-${i}" value="1" min="0.01" step="any" class="pill-input" />
+            <button class="btn btn-sm btn-success" onclick="quickRestockRow('${p.id}', 'rqty-${i}')">+ Add</button>
+          </div>
+        </td>
+        <td>
+          <div class="row-gap">
+            <button class="btn btn-sm" onclick="editPart('${p.id}')">Edit</button>
+            <button class="btn btn-sm btn-danger" onclick="deletePart('${p.id}')">✕</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+// --- TAB 3: DAILY COUNTER & DAYBOOK ---
+function ensureDayExists(dStr) {
+  if (!state.daybook[dStr]) state.daybook[dStr] = [];
+  if (!state.newlyAddedByDate[dStr]) state.newlyAddedByDate[dStr] = [];
+}
+
+function autoFillDaybookPrice() {
+  const raw = document.getElementById("dbItemInput").value;
+  const code = raw.split(" - ")[0];
+  const part = findPartByQuery(code) || findPartByQuery(raw);
+  const tier = document.getElementById("dbTierSelect").value;
+  if (part) {
+    document.getElementById("dbUnitPrice").value = getTierPrice(part, tier);
+  }
+  calcDbTotal();
+}
+
+function calcDbTotal() {
+  const q = Number(document.getElementById("dbQty").value) || 0;
+  const p = Number(document.getElementById("dbUnitPrice").value) || 0;
+  document.getElementById("dbTotal").value = fmt(q * p);
+}
+
+function addDaybookEntry() {
+  ensureDayExists(activeDaybookDate);
+  const rawItem = document.getElementById("dbItemInput").value.trim();
+  const code = rawItem.split(" - ")[0];
+  const part = findPartByQuery(code) || findPartByQuery(rawItem);
+  const party = document.getElementById("dbPartyInput").value.trim() || "Counter / Walk-in";
+  const tier = document.getElementById("dbTierSelect").value;
+  const payment = document.getElementById("dbPaySelect").value;
+  const qty = Number(document.getElementById("dbQty").value) || 0;
+  const unitPrice = Number(document.getElementById("dbUnitPrice").value) || 0;
+  const total = Number((qty * unitPrice).toFixed(2));
+
+  if (!rawItem || qty <= 0) {
+    alert("Enter item name/bill no and quantity.");
+    return;
+  }
+
+  if (part) {
+    recordStockChange(part.id, part.name, -qty, `Daybook (${activeDaybookDate})`);
+  }
+
+  state.daybook[activeDaybookDate].push({
+    id: "db_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    time: nowTimeStr(),
+    billNo: part ? part.billNo : (code || "-"),
+    item: rawItem,
+    party,
+    tier,
+    payment,
+    qty,
+    unitPrice,
+    total
+  });
+
+  if (payment === "Due to Pay (Udhari)") {
+    state.khataEntries.push({
+      date: activeDaybookDate,
+      party,
+      billNo: part ? part.billNo : "-",
+      type: "due",
+      amount: total,
+      note: `Daybook item: ${rawItem}`
+    });
+  }
+
+  document.getElementById("dbItemInput").value = "";
+  document.getElementById("dbQty").value = "1";
+  document.getElementById("dbTotal").value = "0.00";
+  saveState();
+  renderAll();
+}
+
+function deleteDaybookEntry(id) {
+  ensureDayExists(activeDaybookDate);
+  state.daybook[activeDaybookDate] = state.daybook[activeDaybookDate].filter(r => r.id !== id);
+  saveState();
+  renderAll();
+}
+
+function renderDaybook() {
+  const tStr = todayStr();
+  ensureDayExists(tStr);
+  if (!state.daybook[activeDaybookDate]) activeDaybookDate = tStr;
+
+  const dates = [...new Set([tStr, ...Object.keys(state.daybook)])].sort().reverse();
+  document.getElementById("activeDaybookDateLabel").textContent = activeDaybookDate;
+  document.getElementById("daybookDateTabs").innerHTML = dates.map(d => `
+    <button class="day-pill ${d === activeDaybookDate ? "active" : ""}" onclick="activeDaybookDate='${d}'; renderDaybook();">${d}</button>
+  `).join("");
+
+  const rows = state.daybook[activeDaybookDate] || [];
+  let income = 0, totalQty = 0, grandTotal = 0, dealerTotal = 0, normalItemTotal = 0, normalInstallTotal = 0;
+
+  rows.forEach(r => {
+    const amt = Number(r.total) || 0;
+    const q = Number(r.qty) || 0;
+    grandTotal += amt;
+    totalQty += q;
+    if (r.payment !== "Due to Pay (Udhari)") income += amt;
+    if (r.tier === "dealer") dealerTotal += amt;
+    else if (r.tier === "normal_item") normalItemTotal += amt;
+    else if (r.tier === "normal_install") normalInstallTotal += amt;
+  });
+
+  document.getElementById("statTodayIncome").textContent = fmt(income);
+  document.getElementById("statTotalQty").textContent = totalQty;
+  document.getElementById("statGrandTotal").textContent = fmt(grandTotal);
+  document.getElementById("statDealerTotal").textContent = fmt(dealerTotal);
+  document.getElementById("statNormalSplit").textContent = `Item: ${fmt(normalItemTotal)} | Inst: ${fmt(normalInstallTotal)}`;
+
+  const tbody = document.getElementById("daybookRowsBody");
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="10" class="muted">No items recorded for ${activeDaybookDate}.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td>${escapeHtml(r.time)}</td>
+      <td>${escapeHtml(r.billNo)}</td>
+      <td>${escapeHtml(r.item)}</td>
+      <td>${escapeHtml(r.party)}</td>
+      <td><span class="badge">${escapeHtml(tierLabel(r.tier))}</span></td>
+      <td>${escapeHtml(r.payment)}</td>
+      <td class="right">${r.qty}</td>
+      <td class="right">${fmt(r.unitPrice)}</td>
+      <td class="right"><strong>${fmt(r.total)}</strong></td>
+      <td><button class="btn btn-sm btn-danger" onclick="deleteDaybookEntry('${r.id}')">✕</button></td>
+    </tr>
+  `).join("");
+}
+
+// --- TAB 4: PARTY KHATA ---
+function addKhataEntry() {
+  const party = document.getElementById("khataParty").value.trim();
+  const billNo = document.getElementById("khataBillNo").value.trim();
+  const type = document.getElementById("khataType").value;
+  const amount = Number(document.getElementById("khataAmount").value) || 0;
+  const note = document.getElementById("khataNote").value.trim();
+  if (!party || amount <= 0) {
+    alert("Enter party name and positive amount.");
+    return;
+  }
+  state.khataEntries.push({ date: todayStr(), party, billNo, type, amount, note });
+  document.getElementById("khataParty").value = "";
+  document.getElementById("khataBillNo").value = "";
+  document.getElementById("khataAmount").value = "";
+  document.getElementById("khataNote").value = "";
+  saveState();
+  renderKhata();
+}
+
+function quickPayKhata(party) {
+  const val = prompt(`Enter payment received from ${party}:`);
+  const amt = Number(val);
+  if (!amt || amt <= 0) return;
+  state.khataEntries.push({ date: todayStr(), party, billNo: "", type: "paid", amount: amt, note: "Quick settlement" });
+  saveState();
+  renderKhata();
+}
+
+function renderKhata() {
+  const map = {};
+  state.khataEntries.forEach(e => {
+    if (!map[e.party]) map[e.party] = { due: 0, paid: 0 };
+    if (e.type === "due") map[e.party].due += Number(e.amount) || 0;
+    else map[e.party].paid += Number(e.amount) || 0;
+  });
+  const parties = Object.keys(map);
+  const tbody = document.getElementById("khataSummaryBody");
+  if (!parties.length) {
+    tbody.innerHTML = `<tr><td colspan="5" class="muted">No Khata / Udhari entries yet.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = parties.map(p => {
+    const bal = map[p].due - map[p].paid;
+    return `
+      <tr>
+        <td><strong>${escapeHtml(p)}</strong></td>
+        <td class="right">${fmt(map[p].due)}</td>
+        <td class="right">${fmt(map[p].paid)}</td>
+        <td class="right"><span class="badge ${bal > 0 ? "badge-due" : "badge-ok"}">${fmt(bal)}</span></td>
+        <td><button class="btn btn-sm btn-success" onclick="quickPayKhata('${escapeHtml(p)}')">Record Payment</button></td>
+      </tr>
+    `;
+  }).join("");
+}
+
+// --- TAB 5: BUYER / SELLER BILL ITEMS ---
+function calcPbTotal() {
+  const q = Number(document.getElementById("pbQty").value) || 0;
+  const p = Number(document.getElementById("pbPrice").value) || 0;
+  document.getElementById("pbTotal").value = fmt(q * p);
+}
+
+function addPartyBillItem() {
+  const party = document.getElementById("pbPartyName").value.trim();
+  const billNo = document.getElementById("pbBillNo").value.trim();
+  const itemSpec = document.getElementById("pbItemSpec").value.trim();
+  const qty = Number(document.getElementById("pbQty").value) || 0;
+  const unitPrice = Number(document.getElementById("pbPrice").value) || 0;
+  const total = Number((qty * unitPrice).toFixed(2));
+  if (!party || !itemSpec || qty <= 0) {
+    alert("Enter party name, item/unit, and quantity.");
+    return;
+  }
+  state.partyBillItems.push({
+    id: "pb_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    party, billNo, itemSpec, qty, unitPrice, total
+  });
+  document.getElementById("pbItemSpec").value = "";
+  document.getElementById("pbQty").value = "1";
+  document.getElementById("pbPrice").value = "0";
+  document.getElementById("pbTotal").value = "0.00";
+  saveState();
+  renderPartyBillItems();
+}
+
+function deletePartyBillItem(id) {
+  state.partyBillItems = state.partyBillItems.filter(x => x.id !== id);
+  saveState();
+  renderPartyBillItems();
+}
+
+function renderPartyBillItems() {
+  const tbody = document.getElementById("partyBillItemsBody");
+  if (!state.partyBillItems.length) {
+    tbody.innerHTML = `<tr><td colspan="7" class="muted">No itemized party bill lines added yet.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = state.partyBillItems.map(x => `
+    <tr>
+      <td><strong>${escapeHtml(x.party)}</strong></td>
+      <td>${escapeHtml(x.billNo)}</td>
+      <td>${escapeHtml(x.itemSpec)}</td>
+      <td class="right">${x.qty}</td>
+      <td class="right">${fmt(x.unitPrice)}</td>
+      <td class="right"><strong>${fmt(x.total)}</strong></td>
+      <td><button class="btn btn-sm btn-danger" onclick="deletePartyBillItem('${x.id}')">✕</button></td>
+    </tr>
+  `).join("");
+}
+
+// --- TAB 6: DAY HISTORY & TODAY'S SHOP WORK FINISHED ---
+function saveBillingStartDate() {
+  state.billingStartDate = document.getElementById("billingStartDate").value || todayStr();
+  saveState();
+  renderHistory();
+}
+
+function finishTodaysShopWork() {
+  const dStr = todayStr();
+  ensureDayExists(dStr);
+  const billsSum = state.bills.filter(b => b.date === dStr).reduce((s, b) => s + (Number(b.total) || 0), 0);
+  const dbRows = state.daybook[dStr] || [];
+  const dbSum = dbRows.reduce((s, r) => s + (Number(r.total) || 0), 0);
+  const udhariSum = state.khataEntries.filter(k => k.date === dStr && k.type === "due").reduce((s, k) => s + (Number(k.amount) || 0), 0);
+  const addedItems = state.newlyAddedByDate[dStr] || [];
+
+  state.finishedDays[dStr] = {
+    date: dStr,
+    billingTotal: billsSum,
+    daybookTotal: dbSum,
+    udhariTotal: udhariSum,
+    newlyAdded: [...addedItems],
+    closedAt: nowTimeStr()
+  };
+  saveState();
+  switchTab("history");
+  alert(`Today's shop work (${dStr}) recorded in Day History.`);
+}
+
+function renderHistory() {
+  document.getElementById("billingStartDate").value = state.billingStartDate || todayStr();
+  const mode = document.getElementById("historyFilterMode").value;
+  const fromD = document.getElementById("historyFromDate").value;
+  const toD = document.getElementById("historyToDate").value;
+
+  const allDates = [...new Set([
+    ...Object.keys(state.finishedDays || {}),
+    ...Object.keys(state.daybook || {}),
+    ...state.bills.map(b => b.date)
+  ])].sort().reverse();
+
+  const filtered = allDates.filter(d => {
+    if (mode === "from_start") return !state.billingStartDate || d >= state.billingStartDate;
+    if (mode === "single") return !fromD || d === fromD;
+    if (mode === "range") {
+      if (fromD && d < fromD) return false;
+      if (toD && d > toD) return false;
+      return true;
+    }
+    return true;
+  });
+
+  const tbody = document.getElementById("historyBody");
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="5" class="muted">No matching history records found.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(d => {
+    const snap = state.finishedDays[d];
+    const billsSum = snap ? snap.billingTotal : state.bills.filter(b => b.date === d).reduce((s, b) => s + (Number(b.total) || 0), 0);
+    const dbSum = snap ? snap.daybookTotal : (state.daybook[d] || []).reduce((s, r) => s + (Number(r.total) || 0), 0);
+    const udhariSum = snap ? snap.udhariTotal : state.khataEntries.filter(k => k.date === d && k.type === "due").reduce((s, k) => s + (Number(k.amount) || 0), 0);
+    const added = snap ? snap.newlyAdded : (state.newlyAddedByDate[d] || []);
+
+    return `
+      <tr>
+        <td><strong>${escapeHtml(d)}</strong> ${snap ? `<span class="badge badge-ok">Finished ${escapeHtml(snap.closedAt)}</span>` : ""}</td>
+        <td class="right">${fmt(billsSum)}</td>
+        <td class="right">${fmt(dbSum)}</td>
+        <td class="right">${fmt(udhariSum)}</td>
+        <td>${added.length ? escapeHtml(added.join(", ")) : '<span class="muted">None</span>'}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+// --- TAB 7: BULK CSV IMPORT ---
+function downloadSampleCSV() {
+  const sample = [
+    "bill_no,name,bike,spec,mrp,dealer_price,normal_item_price,normal_install_price,stock",
+    "BN-201,Headlight Visor,Hero Splendor,Matte Black / B1,550,580,520,610,5",
+    "BN-202,Clutch Lever,Honda Shine,Silver / B2,220,240,200,260,1"
+  ].join("
+");
+  const blob = new Blob([sample], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "ayush_parts_sample.csv";
+  a.click();
+}
+
+function handleCSVFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    document.getElementById("csvPasteArea").value = reader.result;
+    importCSVText();
+  };
+  reader.readAsText(file);
+}
+
+function importCSVText() {
+  const raw = document.getElementById("csvPasteArea").value.trim();
+  if (!raw) return;
+  const lines = raw.split(/?
+/).map(l => l.trim()).filter(Boolean);
+  const dStr = todayStr();
+  if (!state.newlyAddedByDate[dStr]) state.newlyAddedByDate[dStr] = [];
+
+  let count = 0;
+  lines.forEach((line, idx) => {
+    const cols = line.split(",").map(c => c.trim());
+    if (idx === 0 && cols[0].toLowerCase().includes("bill")) return;
+    if (cols.length < 2) return;
+    const billNo = cols[0] || ("BN-" + (state.parts.length + 200 + count));
+    const name = cols[1];
+    if (!name) return;
+    const bike = cols[2] || "Bike";
+    const spec = cols[3] || "Standard";
+    const mrp = Number(cols[4]) || 0;
+    const dealer = Number(cols[5]) || 0;
+    const normalItem = Number(cols[6]) || 0;
+    const normalInstall = Number(cols[7]) || 0;
+    const stock = Number(cols[8]) || 0;
+
+    state.parts.push({
+      id: "p_" + Date.now() + "_" + count,
+      billNo, name, bike, spec, mrp, dealer, normalItem, normalInstall, stock
+    });
+    state.newlyAddedByDate[dStr].push(`${billNo} - ${name} (Stock: ${stock})`);
+    if (stock > 0) {
+      state.stockLogs.unshift({
+        time: dStr + " " + nowTimeStr(),
+        partName: name,
+        delta: stock,
+        newStock: stock,
+        reason: "Bulk CSV Import"
+      });
+    }
+    count++;
+  });
+
+  saveState();
+  document.getElementById("csvPasteArea").value = "";
+  renderAll();
+  alert(`Imported ${count} items.`);
+}
+
+// --- TAB 8: STOCK ALERTS & LOG ---
+function updateThreshold() {
+  state.lowStockThreshold = Number(document.getElementById("alertThresholdInput").value) || 0;
+  saveState();
+  renderAlertsAndLog();
+}
+
+function restockAlertRow(partId, inputId) {
+  const qty = Number(document.getElementById(inputId).value) || 0;
+  if (qty <= 0) return;
+  const p = state.parts.find(x => x.id === partId);
+  if (!p) return;
+  recordStockChange(p.id, p.name, qty, "Low-Stock Alert Restock");
+  saveState();
+  renderAll();
+}
+
+function renderAlertsAndLog() {
+  const thresh = Number(state.lowStockThreshold ?? 1);
+  document.getElementById("alertThresholdInput").value = thresh;
+  const lowItems = state.parts.filter(p => Number(p.stock) <= thresh);
+
+  const banner = document.getElementById("lowStockBanner");
+  if (lowItems.length) {
+    banner.classList.add("show");
+    document.getElementById("lowStockText").textContent =
+      `Low Stock Alert (${lowItems.length} item${lowItems.length > 1 ? "s" : ""} at or below ${thresh} unit): ` +
+      lowItems.map(x => `${x.name} (${x.stock} left)`).join(", ");
+  } else {
+    banner.classList.remove("show");
+  }
+
+  const lowBody = document.getElementById("lowStockBody");
+  if (!lowItems.length) {
+    lowBody.innerHTML = `<tr><td colspan="4" class="muted">No items at or below ${thresh} unit.</td></tr>`;
+  } else {
+    lowBody.innerHTML = lowItems.map((p, i) => `
+      <tr>
+        <td>${escapeHtml(p.billNo)}</td>
+        <td><strong>${escapeHtml(p.name)}</strong><br><span class="muted">${escapeHtml(p.spec)}</span></td>
+        <td class="right"><span class="badge badge-low">${p.stock}</span></td>
+        <td>
+          <div class="row-gap">
+            <input type="number" id="aqty-${i}" value="2" min="0.01" step="any" class="pill-input" />
+            <button class="btn btn-sm btn-success" onclick="restockAlertRow('${p.id}', 'aqty-${i}')">+ Add Units</button>
+          </div>
+        </td>
+      </tr>
+    `).join("");
+  }
+
+  const logBody = document.getElementById("stockLogBody");
+  if (!state.stockLogs.length) {
+    logBody.innerHTML = `<tr><td colspan="5" class="muted">No stock movements logged yet.</td></tr>`;
+  } else {
+    logBody.innerHTML = state.stockLogs.slice(0, 100).map(l => `
+      <tr>
+        <td>${escapeHtml(l.time)}</td>
+        <td>${escapeHtml(l.partName)}</td>
+        <td><strong>${l.delta >= 0 ? "+" + l.delta : l.delta}</strong></td>
+        <td class="right">${l.newStock}</td>
+        <td>${escapeHtml(l.reason)}</td>
+      </tr>
+    `).join("");
+  }
+}
+
+// --- TAB 9: DOCUMENTS FOLDER SYNC & BACKUP ---
+function buildInventoryCSV() {
+  const headers = ["bill_no", "name", "bike", "spec", "mrp", "dealer_price", "normal_item_price", "normal_install_price", "stock"];
+  const rows = state.parts.map(p => [
+    p.billNo, p.name, p.bike, p.spec, p.mrp, p.dealer, p.normalItem, p.normalInstall, p.stock
+  ].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
+  return [headers.join(","), ...rows].join("
+");
+}
+
+function buildDaybookCSV() {
+  const headers = ["date", "time", "bill_no", "item", "party", "tier", "payment", "qty", "unit_price", "total"];
+  const rows = [];
+  Object.keys(state.daybook).sort().forEach(d => {
+    (state.daybook[d] || []).forEach(r => {
+      rows.push([d, r.time, r.billNo, r.item, r.party, r.tier, r.payment, r.qty, r.unitPrice, r.total]
+        .map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
+    });
+  });
+  return [headers.join(","), ...rows].join("
+");
+}
+
+async function connectDocumentsFolder() {
+  if (!window.showDirectoryPicker) {
+    alert("Direct folder picker is not available in this context. Use 'Save Spreadsheets Now' to download CSV files into your Documents folder.");
+    return;
+  }
+  try {
+    connectedDirHandle = await window.showDirectoryPicker({ mode: "readwrite" });
+    document.getElementById("folderSyncStatus").textContent = "Connected to folder: " + connectedDirHandle.name;
+    await syncSpreadsheetsNow(false);
+  } catch (err) {
+    document.getElementById("folderSyncStatus").textContent = "Folder selection cancelled or blocked.";
+  }
+}
+
+async function writeFileToDir(dirHandle, filename, text) {
+  const fh = await dirHandle.getFileHandle(filename, { create: true });
+  const w = await fh.createWritable();
+  await w.write(text);
+  await w.close();
+}
+
+async function syncSpreadsheetsNow(silent = false) {
+  const invCsv = buildInventoryCSV();
+  const dbCsv = buildDaybookCSV();
+  const dStr = todayStr();
+
+  if (connectedDirHandle) {
+    try {
+      await writeFileToDir(connectedDirHandle, "parts_inventory.csv", invCsv);
+      await writeFileToDir(connectedDirHandle, `daily_sales_${dStr}.csv`, dbCsv);
+      document.getElementById("folderSyncStatus").textContent = `Synced to "${connectedDirHandle.name}" at ${nowTimeStr()}`;
+      if (!silent) alert("Spreadsheets saved to connected folder.");
+      return;
+    } catch {
+      // Fall back to download if handle permission expired
+    }
+  }
+
+  if (!silent) {
+    const b1 = new Blob([invCsv], { type: "text/csv;charset=utf-8;" });
+    const a1 = document.createElement("a");
+    a1.href = URL.createObjectURL(b1);
+    a1.download = `parts_inventory_${dStr}.csv`;
+    a1.click();
+
+    const b2 = new Blob([dbCsv], { type: "text/csv;charset=utf-8;" });
+    const a2 = document.createElement("a");
+    a2.href = URL.createObjectURL(b2);
+    a2.download = `daily_sales_${dStr}.csv`;
+    a2.click();
+  }
+}
+
+function exportAllDataJSON() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `ayush_auto_spare_parts_backup_${todayStr()}.json`;
+  a.click();
+}
+
+function renderAll() {
+  renderShopIcon();
+  refreshDatalists();
+  renderBillLines();
+  renderSavedBills();
+  renderInventory();
+  renderDaybook();
+  renderKhata();
+  renderPartyBillItems();
+  renderHistory();
+  renderAlertsAndLog();
+}
+
+updateClock();
+setInterval(updateClock, 1000);
+renderAll();
+</script>
+</body>
+</html>

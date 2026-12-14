@@ -1,0 +1,5 @@
+# Directory definitions for Ayush Auto Spare Parts installer
+# Target folder inside the user's Documents folder where spreadsheets and shop records are stored:
+{userdocs}\Ayush Auto Spare Parts
+{userdocs}\Ayush Auto Spare Parts\Daily_Spreadsheets
+{userdocs}\Ayush Auto Spare Parts\Backups
